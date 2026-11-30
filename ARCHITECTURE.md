@@ -91,21 +91,43 @@ stored as secrets. The CI role grants only Cost Explorer read and `cloudwatch:Ge
 
 ## The FinOps narrative
 
-The most interesting finding is a FinOps lesson, not an engineering one:
+The most interesting finding is a FinOps lesson, not an engineering one.
 
-**Free Tier usually drives the *actual* bill to \$0**, which makes the raw invoice useless as a cost
-signal. A naive "it cost nothing" conclusion hides the real economics. So the pipeline reports two numbers:
+**Measured on a post-free-tier (paid) account, the bill is 100% API Gateway — Lambda compute cost \$0.**
+Cost Explorer (`Project=capstone`) over the load tests: API Gateway \$0.269, Lambda \$0.000, S3/CloudWatch
+≈\$0. Two services sit in the same request path yet bill completely differently, and the reason is their
+**different free-tier models**:
 
-1. **Actual billed cost** — what Cost Explorer shows (often \$0 under Free Tier). Honest, but uninformative at this scale.
-2. **List-price cost per 1,000 predictions** — the marginal cost if this ran *outside* Free Tier, computed from published per-unit prices applied to the measured usage.
+- **Lambda = \$0** — Lambda has a **perpetual always-free tier** (1M requests + 400,000 GB-seconds per
+  month, every account, never expires). The entire inference workload fits under it.
+- **API Gateway = \$0.269** — its free allowance is the **12-month** type, which has **expired** on this
+  matured account, so it bills from the first request.
 
-The list-price unit cost is the headline because it's the number that generalizes — it tells you what
-the pipeline would cost at scale. At serverless volumes the per-prediction cost is **request-dominated**
-(API Gateway + Lambda invocation charges), sub-cent, and effectively flat per request — a finding you
-can only state credibly by measuring usage and pricing it explicitly, rather than reading a \$0 invoice.
+The measured unit cost backs out to **\$0.001 per 1,000 requests** — which *exactly* equals the API
+Gateway HTTP API list price (\$1.00/M). The actual bill validates the published-price model to the dollar.
+All-in at list price is **≈\$0.0012/1,000** (the extra \$0.0002 is Lambda's request charge, itself \$0 here
+under always-free). The takeaway: at serverless volumes you pay for **request plumbing, not inference** —
+compute is <0.5% of the theoretical cost and \$0 of the actual one.
 
-The planned **Lambda memory experiment** (128 / 256 / 512 MB) extends this: more memory cuts duration
-but raises the GB-ms rate, so there's a cost/latency sweet spot the pipeline can find empirically.
+The **Lambda memory experiment** (128 → 1024 MB) confirms this directly: an **8× memory increase moves
+total cost ~2%** because compute is noise. Memory is a *latency* lever (p99 execution 13.7 → 3.7 ms), not
+a cost lever — counter to the common "tune Lambda memory to save money" advice, which only applies when
+compute is a meaningful share of the bill.
+
+### When is serverless the right call? (break-even)
+
+Cost alone doesn't decide architecture — the decision is **serverless vs. always-on**. Modeling the
+measured marginal cost (\$1.20/M requests) against always-on alternatives (`scripts/breakeven.py`):
+
+| Always-on option | Fixed \$/mo | Serverless cheaper below |
+|---|--:|--:|
+| t4g.nano | \$3.07 | **~2.5M req/mo (~85k/day)** |
+| Fargate (0.25 vCPU) | \$8.88 | ~7.4M req/mo |
+| t4g.small | \$12.26 | ~10.2M req/mo |
+
+Below ~2.5M requests/month, pay-per-request serverless is cheaper; above it, a \$3 always-on instance
+wins. (An always-on public endpoint also needs a load balancer, ~\$16/mo, which pushes the crossover
+far higher — serverless wins longer.) This is the decision rule the whole cost study produces.
 
 ### Finding: cold-start churn throttles at a constrained concurrency quota
 
@@ -171,7 +193,10 @@ would replace it with a least-privilege deploy role and move Terraform state to 
 
 - **Billing latency (24–48h)** drives the whole schedule — cost can't be read in the same run that
   generates load; the pipeline polls and notifies instead.
-- **Free Tier masks the real bill** — mitigated via list-price unit cost (see above).
+- **Tier-dependent bill** — actual cost depends on the account's free-tier status (here, post-free-tier:
+  Lambda \$0 via always-free, API Gateway billing); the list-price unit cost is the generalizable figure.
 - **Single-region, single-function** — no multi-region or canary story; out of scope for a cost study.
-- **Future work:** the memory/cost experiment; remote Terraform state; a least-privilege deploy role;
-  X-Ray tracing for per-request spans; a published static cost report.
+- **Break-even uses planning-number capacities** — the always-on req/month capacities are conservative
+  estimates, not benchmarks; the crossover is driven by fixed monthly cost ÷ serverless per-request.
+- **Future work:** remote Terraform state; a least-privilege deploy role; X-Ray tracing for per-request
+  spans; a published static cost report; a quota-increase run to show the throttle-free high-volume regime.

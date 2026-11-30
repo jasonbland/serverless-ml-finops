@@ -101,7 +101,7 @@ needs no Lambda layer. A test verifies the pure-Python path matches scikit-learn
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| AWS account | — | with a payment method; Free Tier covers this workload |
+| AWS account | — | with a payment method; Lambda's always-free tier covers compute, API Gateway bills ~\$0.001/1k |
 | AWS CLI | v2 | `aws configure` → region **`us-east-2`**, output `json` |
 | Terraform | ≥ 1.5 | |
 | Python | 3.12 (runtime); 3.9+ for local scripts | Lambda runs 3.12 |
@@ -242,11 +242,13 @@ make cost                                          # or: python3 scripts/cost_qu
 ```
 
 Queries Cost Explorer (filtered to `Project=capstone`), grouped by service + usage type, and writes
-`dashboards/cost_over_time.csv`, `cost_by_service.csv`, `unit_cost.csv`. It reports both the **actual
-billed** cost and the **list-price cost per 1,000 predictions** — because Free Tier usually zeroes the
-real bill, the list-price unit cost is the honest headline (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+`dashboards/cost_over_time.csv`, `cost_by_service.csv`, `unit_cost.csv`. The per-1,000 figure is
+normalized by the **measured API Gateway request count** over the window (not a single run's prediction
+count). It reports both the **actual billed** cost and a **list-price** cost from measured usage × published
+rates; when both are present the actual bill validates the list-price model (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 
-`--gate` makes it exit `2` until data has landed (used by the CI poller).
+`--gate` makes it exit `2` until data has landed (used by the CI poller). `--predictions N` optionally
+overrides the denominator; omit it to use the measured request count.
 
 ### 7. Generate figures
 
@@ -299,33 +301,41 @@ The CI role is least-privilege: Cost Explorer read + `cloudwatch:GetMetricData` 
 
 ## Results
 
-The **list-price unit cost** is computed from measured CloudWatch usage (clean `-c 2` run: 5,000 requests
-→ 5,000 invocations, 2.5 ms avg @ 128 MB). The **actual billed cost** (expected ≈ \$0 under Free Tier)
-confirms via Cost Explorer once it ingests the tagged usage (~24–48h); the figures are committed by the
-pipeline automatically.
+**Measured cost** (Cost Explorer, `Project=capstone`, ~269k billed API requests across the load tests).
+This is a **post-free-tier / paid account** — so the bill is real spend, not a Free-Tier \$0.
 
 | Metric | Value |
 |--------|-------|
-| Predictions served (clean baseline) | 5,000 (1:1, 0 throttles) |
-| **List-price cost per 1,000 predictions** | **≈ \$0.0012** (≈ \$1.21 / million) |
-| Dominant cost driver | **API Gateway ~83%** · Lambda requests ~17% · compute **<0.5%** |
-| Inference latency (execution) | p50 **1.6 ms** · p99 **18.1 ms** · max 81.5 ms (cold start) |
-| API latency (edge) | p50 **12.2 ms** · p99 **23.9 ms** |
-| Actual billed cost (Free Tier) | _pending Cost Explorer — expected ≈ \$0_ |
+| **Actual billed cost per 1,000 requests** | **\$0.001** (= API Gateway list price, validated to the dollar) |
+| All-in cost per 1,000 (list price) | **≈ \$0.0012** (+ Lambda request charge, itself \$0 here) |
+| Dominant cost driver | **API Gateway 100%** (\$0.269) · Lambda **\$0.00** · S3/CloudWatch ~\$0 |
+| Inference latency (execution) | p50 **1.6 ms** · p99 **3.7–18 ms** (memory-dependent) · max ~80 ms (cold start) |
+| API latency (edge) | p50 **~12 ms** · p99 **~24 ms** |
 
-**Headline:** for a trivial model on serverless, cost is **request-plumbing-dominated, not compute** —
-inference is under half a percent of the bill. The Lambda **memory experiment** (128/256/512 MB) is
-expected to barely move the total for exactly this reason; that non-result *is* the finding.
+**Headline:** for a trivial model on serverless, cost is **the request plumbing, not the inference** —
+API Gateway is 100% of the bill and **Lambda compute cost \$0** (covered by Lambda's *perpetual*
+always-free tier; API Gateway bills because its free tier is the expired 12-month type). The memory
+experiment confirms it: an **8× memory bump (128→1024 MB) moves total cost ~2%** — memory is a latency
+lever, not a cost lever.
+
+**Break-even — when to pick serverless** (`scripts/breakeven.py`):
+
+| Always-on alternative | Fixed \$/mo | Serverless cheaper below |
+|---|--:|--:|
+| t4g.nano | \$3.07 | **~2.5M requests/mo (~85k/day)** |
+| Fargate (0.25 vCPU) | \$8.88 | ~7.4M/mo |
+| t4g.small | \$12.26 | ~10.2M/mo |
+
+Below ~2.5M requests/month, pay-per-request wins; above it, a \$3 always-on box wins. (Adding an ALB for
+the always-on public endpoint pushes the crossover much higher — serverless wins longer.)
 
 **Concurrency finding:** the account's Lambda concurrency quota is 10, and at 128 MB the function
-cold-starts enough that bursts above the quota throttle — a `-c 8` run threw 36% throttles (returned as
-API 5xx) while a `-c 2` run ran clean. See [ARCHITECTURE.md](ARCHITECTURE.md#finding-cold-start-churn-throttles-at-a-constrained-concurrency-quota).
+cold-starts enough that bursts above the quota throttle — a `-c 8` run threw ~36% throttles (returned as
+API 5xx) while a `-c 2` run ran clean. Higher memory did **not** reliably reduce throttling (concurrency
+does). See [ARCHITECTURE.md](ARCHITECTURE.md#finding-cold-start-churn-throttles-at-a-constrained-concurrency-quota).
 
-<!-- Figures auto-committed by the pipeline:
 ![Cost by service](dashboards/cost_by_service.png)
-![Cost over time](dashboards/cost_over_time.png)
-![Unit cost](dashboards/unit_cost.png)
--->
+![Break-even: serverless vs always-on](dashboards/breakeven.png)
 
 ---
 

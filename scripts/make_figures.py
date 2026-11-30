@@ -72,8 +72,8 @@ def fig_unit_cost():
     vals = [float(m.get("actual_billed_per_1000", 0)), float(m.get("list_price_per_1000", 0))]
     fig, ax = plt.subplots(figsize=(5, 4.5))
     bars = ax.bar(labels, vals, color=["#9ec5f4", "#184f95"])
-    ax.set_ylabel("USD per 1,000 predictions")
-    ax.set_title("Cost per 1,000 predictions")
+    ax.set_ylabel("USD per 1,000 requests")
+    ax.set_title("Cost per 1,000 API requests")
     for b, v in zip(bars, vals):
         ax.text(b.get_x() + b.get_width() / 2, v, f"${v:.4f}", ha="center", va="bottom", fontsize=9)
     fig.tight_layout()

@@ -1,0 +1,17 @@
+memory_mb,metric,value,unit
+128,exec_p50_ms,1.6,ms
+128,exec_p99_ms,20.3,ms
+128,exec_max_ms,34.3,ms
+128,cost_per_1000_usd,0.001205,usd
+256,exec_p50_ms,1.6,ms
+256,exec_p99_ms,13.7,ms
+256,exec_max_ms,44.6,ms
+256,cost_per_1000_usd,0.001210,usd
+512,exec_p50_ms,1.6,ms
+512,exec_p99_ms,4.9,ms
+512,exec_max_ms,37.4,ms
+512,cost_per_1000_usd,0.001221,usd
+1024,exec_p50_ms,1.7,ms
+1024,exec_p99_ms,3.7,ms
+1024,exec_max_ms,21.8,ms
+1024,cost_per_1000_usd,0.001232,usd

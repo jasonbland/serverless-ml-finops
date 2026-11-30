@@ -49,7 +49,7 @@ A compact but production-shaped cloud artifact touching the skills a Cloud Engin
 
 - **Serverless architecture** — API Gateway (HTTP API) → Lambda → response, no always-on compute.
 - **Infrastructure as Code** — 100% Terraform; the entire stack is `apply`/`destroy`-able and tagged for cost attribution.
-- **FinOps** — cost-allocation tagging + Cost Explorer queries → **cost per 1,000 predictions**, per service.
+- **FinOps** — cost-allocation tagging + Cost Explorer queries → **cost per 1,000 requests**, per service.
 - **Observability** — structured JSON logs, a Terraform-defined CloudWatch dashboard, and saved Logs Insights queries.
 - **CI/CD with zero stored secrets** — GitHub Actions authenticates to AWS via **OIDC**; the pipeline load-tests, polls for cost data, builds figures, and reports its own metrics.
 - **Testing** — unit tests for the inference handler, including a pure-Python ↔ scikit-learn parity check, gated in CI.

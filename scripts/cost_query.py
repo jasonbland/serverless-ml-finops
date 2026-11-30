@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Phase 3/5 — pull cost + usage from AWS Cost Explorer (filtered by Project=capstone),
-normalize to cost per 1,000 predictions, and write Power-BI-ready CSVs to dashboards/.
+normalize to cost per 1,000 API requests, and write Power-BI-ready CSVs to dashboards/.
 
 Cost Explorer is a GLOBAL service, so the `ce` client is pinned to us-east-1 even
 though the resources live in us-east-2. The `Project` cost-allocation tag must be

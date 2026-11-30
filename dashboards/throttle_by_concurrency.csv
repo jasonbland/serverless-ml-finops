@@ -1,0 +1,7 @@
+concurrency,requests,served,throttled,throttle_pct,note
+2,5000,5000,0,0.0,clean baseline
+2,20000,20000,0,0.0,clean (20k)
+6,20000,17969,2031,10.2,moderate
+8,20000,13449,6551,32.8,256MB run
+8,20000,19017,983,4.9,512MB run
+8,20000,12558,7442,37.2,1024MB run

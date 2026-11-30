@@ -1,6 +1,8 @@
 metric,value_usd
-predictions,20000
+denominator_requests,268981
+denominator_basis,measured API Gateway requests
+measured_api_requests,268981
 actual_billed_total,0.269018
-actual_billed_per_1000,0.013451
+actual_billed_per_1000,0.001000
 list_price_total,0.096545
-list_price_per_1000,0.004827
+list_price_per_1000,0.000359

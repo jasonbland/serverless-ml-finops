@@ -29,13 +29,16 @@ OUT = Path(__file__).resolve().parent.parent / "dashboards"
 TAG_FILTER = {"Tags": {"Key": "Project", "Values": ["capstone"]}}
 
 # Best-effort us-east-2 (USE2) list prices, matched by usage-type substring.
-# VERIFY against the raw usage types this script prints, then refine before the Final.
+# ORDER MATTERS — matching is first-substring-wins, so the SPECIFIC keys must come first.
+# API Gateway usage types contain the substring "Request" too, so "ApiGateway" must be
+# checked before the generic Lambda "Request" or the API-GW requests get the wrong (5x
+# lower) rate. VERIFY against the raw usage types this script prints before the Final.
 PRICE_PER_UNIT = {
+    "ApiGateway": 1.0e-6,             # HTTP API request ($1.00 / 1M)  — check BEFORE "Request"
     "Lambda-GB-Second": 1.66667e-5,   # $/GB-second
-    "Request": 2.0e-7,                # Lambda request  ($0.20 / 1M)
-    "ApiGateway": 1.0e-6,             # HTTP API request ($1.00 / 1M)
     "TimedStorage": 2.3e-11,          # S3 storage, negligible
     "DataProcessing-Bytes": 0.0,
+    "Request": 2.0e-7,                # Lambda request  ($0.20 / 1M)  — generic, check LAST
 }
 
 

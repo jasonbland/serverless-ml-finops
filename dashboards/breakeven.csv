@@ -1,0 +1,4 @@
+option,fixed_monthly_usd,serverless_per_request_usd,breakeven_requests_per_month,breakeven_requests_per_day
+t4g.nano (0.5 GB),3.07,1.2e-06,2558333,85278
+t4g.small (2 GB),12.26,1.2e-06,10216667,340556
+Fargate 0.25vCPU/0.5GB,8.88,1.2e-06,7400000,246667

@@ -7,13 +7,16 @@ Cost Explorer is a GLOBAL service, so the `ce` client is pinned to us-east-1 eve
 though the resources live in us-east-2. The `Project` cost-allocation tag must be
 ACTIVATED in Billing (post-deploy, ~24h) for the tag filter + per-tag grouping to work.
 
-Why two cost numbers: at this volume AWS Free Tier often makes the *billed* cost $0.
-That's itself a serverless-economics finding, but it doesn't generalize — so this also
-computes a **list-price** unit cost from measured usage x published rates. Report the
-list-price figure as the headline and note the $0 actual bill.
+Why two cost numbers: the *actual billed* cost reflects this account's tier (post-free-
+tier here, so API Gateway bills while Lambda stays $0 under its perpetual always-free
+allowance). The *list-price* cost (measured usage x published rates) is the generalizable
+figure. When both are available, the actual bill validates the list-price model.
+
+The per-1,000 denominator is the MEASURED API Gateway request count over the window —
+NOT a single run's prediction count (the window usually spans several load tests).
 
 Usage:
-  python cost_query.py --predictions 20000 --start 2026-11-25 --end 2026-11-28
+  python cost_query.py --start 2026-11-26 --end 2026-11-30    # denom = measured requests
 """
 import argparse
 import csv
@@ -79,10 +82,20 @@ def list_price(usage: dict) -> float:
     return total
 
 
+def billed_requests(usage: dict) -> float:
+    """Measured API Gateway request count over the window — the correct per-1,000
+    denominator (the window may span many load tests, so a single run's --predictions
+    is wrong). 1 API request = 1 billed inference attempt (includes throttled 5xx)."""
+    return sum(qty for ut, qty in usage.items() if "ApiGateway" in ut)
+
+
 def main() -> None:
     today = dt.date.today()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--predictions", type=int, required=True, help="predictions served in the window")
+    ap.add_argument("--predictions", type=int, default=0,
+                    help="OPTIONAL override for the per-1,000 denominator. Default (0) uses the "
+                         "MEASURED API Gateway request count over the window — the correct basis, "
+                         "since the window may contain many load tests.")
     ap.add_argument("--start", default=str(today - dt.timedelta(days=7)))
     ap.add_argument("--end", default=str(today + dt.timedelta(days=1)))
     ap.add_argument("--gate", action="store_true",
@@ -118,25 +131,32 @@ def main() -> None:
             w.writerow([svc, f"{amt:.6f}", f"{(amt / net_total * 100 if net_total else 0):.1f}"])
 
     # --- unit_cost.csv
-    net_per_1k = net_total / args.predictions * 1000 if args.predictions else 0
-    list_per_1k = list_total / args.predictions * 1000 if args.predictions else 0
+    # Denominator: the MEASURED API Gateway request count (correct across a multi-run
+    # window), unless the user explicitly overrides with --predictions.
+    measured_requests = billed_requests(usage)
+    denom = args.predictions if args.predictions else measured_requests
+    net_per_1k = net_total / denom * 1000 if denom else 0
+    list_per_1k = list_total / denom * 1000 if denom else 0
+    denom_basis = "user-supplied --predictions" if args.predictions else "measured API Gateway requests"
     with open(OUT / "unit_cost.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["metric", "value_usd"])
-        w.writerow(["predictions", args.predictions])
+        w.writerow(["denominator_requests", f"{denom:.0f}"])
+        w.writerow(["denominator_basis", denom_basis])
+        w.writerow(["measured_api_requests", f"{measured_requests:.0f}"])
         w.writerow(["actual_billed_total", f"{net_total:.6f}"])
         w.writerow(["actual_billed_per_1000", f"{net_per_1k:.6f}"])
         w.writerow(["list_price_total", f"{list_total:.6f}"])
         w.writerow(["list_price_per_1000", f"{list_per_1k:.6f}"])
 
-    print(f"Window {args.start}..{args.end}  |  predictions: {args.predictions}")
-    print(f"Actual billed (free-tier net): ${net_total:.6f}  → ${net_per_1k:.6f} / 1,000")
-    print(f"List-price (usage x rates)   : ${list_total:.6f}  → ${list_per_1k:.6f} / 1,000  (headline)")
+    print(f"Window {args.start}..{args.end}  |  denominator: {denom:,.0f} ({denom_basis})")
+    print(f"Actual billed: ${net_total:.6f}  → ${net_per_1k:.6f} / 1,000 requests")
+    print(f"List-price   : ${list_total:.6f}  → ${list_per_1k:.6f} / 1,000 requests")
     print("\nRaw usage types found (verify the price map against these):")
     for ut, qty in sorted(usage.items(), key=lambda x: -x[1]):
         print(f"  {ut:40s} {qty:,.4f}")
     if net_total == 0:
-        print("\nNOTE: $0 billed — Free Tier absorbed it. Report the LIST-PRICE per-1,000 as the"
-              "\ngeneralizable figure; the $0 bill is a finding about serverless cost at low volume.")
+        print("\nNOTE: $0 billed for this window. Report the LIST-PRICE per-1,000 as the"
+              "\ngeneralizable figure; a $0 bill reflects the account tier, not zero real cost.")
     print(f"\nWrote CSVs to {OUT}")
 
 

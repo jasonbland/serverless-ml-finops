@@ -270,6 +270,11 @@ Then disable the daily cron (Actions → ML-FinOps Pipeline → disable) and del
 key you created for the deploy. Serverless means there's nothing left billing between runs, but destroy
 anyway once the data is collected.
 
+> **This repo's live stack is intentionally torn down** after data collection to avoid idle cost — a
+> deliberate FinOps choice, not an incomplete deployment. Because everything is Terraform, `make deploy`
+> recreates the entire environment (Lambda, API Gateway, S3, CloudWatch, IAM/OIDC, dashboard) from code
+> in about two minutes. The committed cost data and figures in `dashboards/` are the measured evidence.
+
 ---
 
 ## CI/CD pipeline

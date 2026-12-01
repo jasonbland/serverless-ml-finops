@@ -334,8 +334,30 @@ cold-starts enough that bursts above the quota throttle — a `-c 8` run threw ~
 API 5xx) while a `-c 2` run ran clean. Higher memory did **not** reliably reduce throttling (concurrency
 does). See [ARCHITECTURE.md](ARCHITECTURE.md#finding-cold-start-churn-throttles-at-a-constrained-concurrency-quota).
 
+### Figures
+
+*Reproducible from code — regenerate with `make figures` (matplotlib) from the committed `dashboards/*.csv`. Polished Power BI versions are built from the same CSVs for the capstone paper.*
+
+**Cost is 100% API Gateway; Lambda compute is \$0.**
+
 ![Cost by service](dashboards/cost_by_service.png)
+
+**Break-even: serverless is cheapest below ~2.5M requests/month.**
+
 ![Break-even: serverless vs always-on](dashboards/breakeven.png)
+
+**Memory is a latency lever, not a cost lever** — p99 execution latency falls with memory, while cost per 1,000 barely moves (~2% over an 8× memory increase).
+
+![Latency vs memory](dashboards/latency_vs_memory.png)
+![Cost per 1,000 vs memory](dashboards/cost_vs_memory.png)
+
+**Throttling tracks client concurrency against the quota (10), not memory** — note the spread of the three memory configs at concurrency 8.
+
+![Throttle rate vs concurrency](dashboards/throttle_vs_concurrency.png)
+
+**Daily cost by service during the load tests.**
+
+![Cost over time](dashboards/cost_over_time.png)
 
 ---
 

@@ -1,5 +1,5 @@
 service,cost_usd,pct_of_total
-Amazon API Gateway,0.268987,99.9
-Amazon Simple Storage Service,0.000144,0.1
+Amazon API Gateway,0.124006,99.9
+Amazon Simple Storage Service,0.000114,0.1
 AWS Lambda,0.000000,0.0
 AmazonCloudWatch,0.000000,0.0

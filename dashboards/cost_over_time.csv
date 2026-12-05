@@ -1,8 +1,4 @@
 date,service,cost_usd
-2026-11-27,AWS Lambda,0.0
-2026-11-27,Amazon API Gateway,0.044
-2026-11-27,Amazon Simple Storage Service,7.2233e-06
-2026-11-27,AmazonCloudWatch,0.0
 2026-11-28,AWS Lambda,0.0
 2026-11-28,Amazon API Gateway,0.08
 2026-11-28,Amazon Simple Storage Service,2.33e-08
@@ -19,4 +15,6 @@ date,service,cost_usd
 2026-12-02,AmazonCloudWatch,0.0
 2026-12-03,Amazon Simple Storage Service,2.26e-08
 2026-12-03,AmazonCloudWatch,0.0
+2026-12-04,Amazon Simple Storage Service,2.26e-08
 2026-12-04,AmazonCloudWatch,0.0
+2026-12-05,AmazonCloudWatch,0.0

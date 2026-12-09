@@ -198,5 +198,14 @@ would replace it with a least-privilege deploy role and move Terraform state to 
 - **Single-region, single-function** — no multi-region or canary story; out of scope for a cost study.
 - **Break-even uses planning-number capacities** — the always-on req/month capacities are conservative
   estimates, not benchmarks; the crossover is driven by fixed monthly cost ÷ serverless per-request.
+- **Snapshot vs. live-data guard (planned).** The committed `dashboards/*.csv` are a point-in-time
+  *measurement snapshot* from the load tests, but the scheduled pipeline treated them as a live artifact:
+  with no active load, daily runs queried near-empty cost windows and committed ~\$0 data over the real
+  snapshot. Interim fix — the daily `schedule` trigger was removed (manual `workflow_dispatch` only).
+  **Planned hardening:** gate the commit step on a validity threshold so a run only overwrites the snapshot
+  when it clears a minimum bar (e.g. measured API requests ≥ a floor and non-trivial billed cost);
+  sub-threshold runs are treated as no-ops (artifact-only, no commit), so a quiet window can never clobber
+  a real measurement. Better still, write dated snapshots (`dashboards/history/<date>/`) and keep the
+  canonical capstone snapshot immutable.
 - **Future work:** remote Terraform state; a least-privilege deploy role; X-Ray tracing for per-request
   spans; a published static cost report; a quota-increase run to show the throttle-free high-volume regime.

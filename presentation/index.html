@@ -32,8 +32,16 @@
 
   /* ---- Stage ---- */
   .stage{flex:1 1 auto;background:var(--stage);display:flex;align-items:center;justify-content:center;padding:34px;overflow:auto}
-  .slide{display:none;width:100%;max-width:1120px;aspect-ratio:16/9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(16,32,43,.07);padding:56px 64px;flex-direction:column}
+  .slide{display:none;width:100%;max-width:1120px;aspect-ratio:16/9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(16,32,43,.07);padding:56px 64px;flex-direction:column;position:relative}
   .slide.active{display:flex}
+
+  /* Speaker notes — hidden by default, revealed by the Script toggle */
+  .notes{position:absolute;left:40px;right:40px;bottom:30px;background:rgba(14,22,30,.96);color:#eef3f7;border-radius:11px;padding:17px 22px;font-size:16px;line-height:1.52;display:none;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+  .notes b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fbce6;margin-bottom:7px;font-weight:700}
+  body.notes-on .slide.active .notes{display:block}
+  .np-btn{appearance:none;border:1px solid var(--line);background:var(--bg);font-family:inherit;font-size:12px;color:var(--muted);padding:4px 12px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .np-btn:hover{color:var(--ink)}
+  .np-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
   h1{font-size:40px;line-height:1.12;letter-spacing:-.015em;font-weight:750;margin-top:14px}
   h2{font-size:30px;line-height:1.15;letter-spacing:-.01em;font-weight:700}
@@ -122,6 +130,7 @@
         <strong>Jason Bland</strong> &nbsp;·&nbsp; Champlain College &nbsp;·&nbsp; CMIT-590<br>
         A design-and-measure capstone — operating cost as the measured output of the system.
       </div>
+      <div class="notes"><b>Script</b>Every machine-learning model that runs in production costs money to serve — but that cost is almost never measured. For my capstone, in the Data Science specialization, I asked a simple question: what does it actually cost to serve a model, and when is serverless the right choice?</div>
     </section>
 
     <!-- 2 — Architecture -->
@@ -157,6 +166,7 @@
           </div>
         </div>
       </div>
+      <div class="notes"><b>Script</b>To answer it, I designed and built a fully reproducible pipeline on AWS. A request comes into API Gateway, runs through a Lambda function that scores the model, and returns a prediction — while the pipeline instruments its own cost at every step. The whole stack is defined as code, so anyone can recreate it.</div>
     </section>
 
     <!-- 3 — Method -->
@@ -169,6 +179,7 @@
         <li>Cost <strong>measured from AWS Cost Explorer</strong>, filtered to a project tag — <span>not estimated from a price list</span></li>
         <li>Everything <strong>provisioned with Terraform</strong> and torn down with one command — <span>fully reproducible from version control</span></li>
       </ul>
+      <div class="notes"><b>Script</b>This is a design-and-measure study: the pipeline is the research instrument. I served a deliberately trivial classifier, held it constant, and generated controlled load so the cost per thousand requests would be stable and real — measured from AWS Cost Explorer, not estimated from a price list.</div>
     </section>
 
     <!-- 4 — Cost finding -->
@@ -177,6 +188,7 @@
       <div class="headline">API Gateway was <em>100% of the bill</em>. Lambda compute was <em>$0</em>.</div>
       <div class="fig"><img src="assets/cost-by-service.png" alt="AWS cost by service — API Gateway 100%, compute $0"></div>
       <div class="fignote">For a lightweight model on a serverless path, you pay for request handling, not inference — optimizing the model would not change the bill.</div>
+      <div class="notes"><b>Script</b>The result was striking. One hundred percent of the bill was API Gateway. Lambda compute cost zero dollars. For a lightweight model, you pay for request handling, not the inference — so optimizing the model would not change the bill at all.</div>
     </section>
 
     <!-- 5 — Memory -->
@@ -188,6 +200,7 @@
         <figure class="fig"><img src="assets/memory-cost.png" alt="Cost barely moves with memory"></figure>
       </div>
       <div class="fignote">More memory cut p99 latency from ~20 ms to 3.7 ms — but moved total cost by only ~2% across an eightfold range.</div>
+      <div class="notes"><b>Script</b>Two more findings followed. More memory bought lower latency — but barely moved cost. Memory is a latency lever, not a cost lever.</div>
     </section>
 
     <!-- 6 — Decision rule -->
@@ -196,6 +209,7 @@
       <div class="headline">Serverless is cheapest below <em>~2.5M requests/month</em>.</div>
       <div class="fig"><img src="assets/breakeven.png" alt="Break-even: serverless versus always-on"></div>
       <div class="fignote">Below the crossover, pay-per-request serverless wins; above it, a small always-on instance is cheaper — a measured rule you apply to your own expected volume.</div>
+      <div class="notes"><b>Script</b>And by comparing my measured cost against always-on servers, I found a clear break-even: serverless is cheapest below about two and a half million requests a month. Below that line, pay-per-request wins; above it, a small always-on box is cheaper.</div>
     </section>
 
     <!-- 7 — Takeaway -->
@@ -204,13 +218,14 @@
       <div class="big">A reproducible method — and a practical rule — for deciding <em>when serverless pays off</em> for serving a model.</div>
       <div class="repo"><span class="dot"></span>github.com/jasonbland/serverless-ml-finops</div>
       <div class="thanks">Full infrastructure-as-code pipeline, measured data, and Power BI dashboards are public. Thank you.</div>
+      <div class="notes"><b>Script</b>The contribution is a reproducible method — and a practical rule — for deciding when serverless pays off. The full pipeline is public on GitHub. Thank you.</div>
     </section>
 
   </main>
 
   <footer class="hint">
-    <span>Click a tab, or use <kbd>←</kbd> <kbd>→</kbd> to page through.</span>
-    <span id="counter">1 / 6</span>
+    <span><button id="notesToggle" class="np-btn" aria-pressed="false">🎤 Script</button> &nbsp; Click a tab, or use <kbd>←</kbd> <kbd>→</kbd> to page · <kbd>N</kbd> toggles the script.</span>
+    <span id="counter">1 / 7</span>
   </footer>
 
 <script>
@@ -226,13 +241,25 @@
     counter.textContent = (i+1) + ' / ' + slides.length;
   }
   tabs.forEach(function(t){ t.addEventListener('click', function(){ show(+t.dataset.i); }); });
+
+  var notesBtn = document.getElementById('notesToggle');
+  function toggleNotes(){
+    var on = document.body.classList.toggle('notes-on');
+    notesBtn.classList.toggle('on', on);
+    notesBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  notesBtn.addEventListener('click', toggleNotes);
+
   document.addEventListener('keydown', function(e){
     if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); show(cur+1); }
     else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); show(cur-1); }
     else if(e.key==='Home'){ show(0); }
     else if(e.key==='End'){ show(slides.length-1); }
-    else if(/^[1-6]$/.test(e.key)){ show(+e.key-1); }
+    else if(e.key==='n' || e.key==='N'){ toggleNotes(); }
+    else if(/^[1-9]$/.test(e.key) && (+e.key-1) < slides.length){ show(+e.key-1); }
   });
+
+  show(0);
 </script>
 </body>
 </html>

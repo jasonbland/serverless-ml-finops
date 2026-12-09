@@ -32,8 +32,10 @@ on:
         description: "cost-query: end YYYY-MM-DD (blank = tomorrow)"
         type: string
         default: ""
-  schedule:
-    - cron: "0 14 * * *" # daily 14:00 UTC — poll for cost data, build/commit figures, notify
+  # NOTE: the daily `schedule` trigger was removed after the capstone data was collected.
+  # With no active load, scheduled runs queried empty cost windows and overwrote the
+  # committed snapshot in dashboards/ with ~$0 data. The pipeline now runs only on manual
+  # `workflow_dispatch`, so the committed measurement stays authoritative.
 
 permissions:
   contents: write # commit figures + CSVs back to the repo

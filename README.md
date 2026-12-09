@@ -17,6 +17,8 @@ Terraform-defined observability and a self-reporting CI pipeline.
 > model's accuracy.** Everything here is designed to be torn down (`terraform destroy`) after
 > the data is collected.
 
+**▶ Capstone showcase:** an interactive slide deck ([`presentation/`](presentation/)) is served from **S3 + CloudFront, provisioned by Terraform** ([`terraform/site/`](terraform/site/)) — the AWS showcase is itself a reproducible AWS static site. **[▶ View it live](https://d1641dt1yiw4wl.cloudfront.net/).**
+
 ---
 
 ## Table of Contents
@@ -89,9 +91,11 @@ needs no Lambda layer. A test verifies the pure-Python path matches scikit-learn
 | `src/train/` | Lahman data → logistic-regression classifier → `model_params.json` (+ local `model.joblib`) |
 | `src/inference/` | Lambda handler — pure-Python scoring + structured JSON logging |
 | `terraform/` | IaC: Lambda, API Gateway, S3, IAM, CloudWatch log group + **dashboard**, GitHub OIDC role |
+| `terraform/site/` | Standalone workspace — **S3 + CloudFront** static hosting for the showcase deck |
 | `scripts/` | `load_test.py` · `cost_query.py` · `make_figures.py` · `metrics_summary.py` |
 | `tests/` | `pytest` unit tests for the handler (incl. sklearn-parity) |
 | `dashboards/` | Generated cost CSVs + matplotlib PNGs (committed by CI) |
+| `presentation/` | Self-contained HTML showcase deck (Power BI figures in `assets/`) |
 | `.github/workflows/` | `ci.yml` (test gate) · `pipeline.yml` (load/cost/figures/notify) |
 | `Makefile` | One-command workflows (see [Make targets](#make-targets)) |
 
@@ -314,10 +318,10 @@ This is a **post-free-tier / paid account** — so the bill is real spend, not a
 | **Actual billed cost per 1,000 requests** | **\$0.001** (= API Gateway list price, validated to the dollar) |
 | All-in cost per 1,000 (list price) | **≈ \$0.0012** (+ Lambda request charge, itself \$0 here) |
 | Dominant cost driver | **API Gateway 100%** (\$0.269) · Lambda **\$0.00** · S3/CloudWatch ~\$0 |
-| Inference latency (execution) | p50 **1.6 ms** · p99 **3.7–18 ms** (memory-dependent) · max ~80 ms (cold start) |
+| Inference latency (execution) | p50 **1.6 ms** · p99 **3.7–20 ms** (memory-dependent) · max ~80 ms (cold start) |
 | API latency (edge) | p50 **~12 ms** · p99 **~24 ms** |
 
-**Headline:** for a trivial model on serverless, cost is **the request plumbing, not the inference** —
+**Headline:** for a trivial model on serverless, cost is **request handling, not the inference** —
 API Gateway is 100% of the bill and **Lambda compute cost \$0** (covered by Lambda's *perpetual*
 always-free tier; API Gateway bills because its free tier is the expired 12-month type). The memory
 experiment confirms it: an **8× memory bump (128→1024 MB) moves total cost ~2%** — memory is a latency
@@ -334,14 +338,17 @@ lever, not a cost lever.
 Below ~2.5M requests/month, pay-per-request wins; above it, a \$3 always-on box wins. (Adding an ALB for
 the always-on public endpoint pushes the crossover much higher — serverless wins longer.)
 
-**Concurrency finding:** the account's Lambda concurrency quota is 10, and at 128 MB the function
-cold-starts enough that bursts above the quota throttle — a `-c 8` run threw ~36% throttles (returned as
-API 5xx) while a `-c 2` run ran clean. Higher memory did **not** reliably reduce throttling (concurrency
-does). See [ARCHITECTURE.md](ARCHITECTURE.md#finding-cold-start-churn-throttles-at-a-constrained-concurrency-quota).
+**Concurrency finding:** the account's Lambda concurrency quota is 10, and because each cold start holds a
+concurrency slot, bursts near the quota throttle. A `-c 2` run ran clean (0%); a `-c 8` run throttled
+heavily and *unpredictably* — **4.9–37.2% across repeat runs** (returned as API 5xx) — with **no consistent
+relationship to memory**. Throttling tracks client concurrency against the quota, not memory. See
+[ARCHITECTURE.md](ARCHITECTURE.md#finding-cold-start-churn-throttles-at-a-constrained-concurrency-quota).
 
 ### Figures
 
 *Reproducible from code — regenerate with `make figures` (matplotlib) from the committed `dashboards/*.csv`. Polished Power BI versions are built from the same CSVs for the capstone paper.*
+
+**▶ Interactive showcase:** the [capstone deck](https://d1641dt1yiw4wl.cloudfront.net/) (hosted on S3 + CloudFront — see [`terraform/site/`](terraform/site/)) walks through these results slide-by-slide.
 
 **Cost is 100% API Gateway; Lambda compute is \$0.**
 

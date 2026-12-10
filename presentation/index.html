@@ -32,20 +32,11 @@
 
   /* ---- Stage ---- */
   .stage{flex:1 1 auto;background:var(--stage);display:flex;align-items:center;justify-content:center;padding:34px;overflow:auto}
-  .slide{display:none;width:100%;max-width:1120px;aspect-ratio:16/9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(16,32,43,.07);padding:56px 64px;flex-direction:column;position:relative}
+  .slide{display:none;width:100%;max-width:1120px;aspect-ratio:16/9;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(16,32,43,.07);padding:56px 64px;flex-direction:column}
   .slide.active{display:flex}
-
-  /* Speaker notes — hidden by default, revealed by the Script toggle */
-  .notes{position:absolute;left:40px;right:40px;bottom:30px;background:rgba(14,22,30,.96);color:#eef3f7;border-radius:11px;padding:17px 22px;font-size:16px;line-height:1.52;display:none;box-shadow:0 12px 32px rgba(0,0,0,.3)}
-  .notes b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fbce6;margin-bottom:7px;font-weight:700}
-  body.notes-on .slide.active .notes{display:block}
-  .np-btn{appearance:none;border:1px solid var(--line);background:var(--bg);font-family:inherit;font-size:12px;color:var(--muted);padding:4px 12px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-  .np-btn:hover{color:var(--ink)}
-  .np-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
   h1{font-size:40px;line-height:1.12;letter-spacing:-.015em;font-weight:750;margin-top:14px}
   h2{font-size:30px;line-height:1.15;letter-spacing:-.01em;font-weight:700}
-  .lead{font-size:20px;line-height:1.45;color:var(--muted)}
   .spacer{flex:1 1 auto}
 
   /* Title slide */
@@ -55,7 +46,7 @@
   .meta strong{color:var(--ink);font-weight:650}
 
   /* Bullets */
-  ul.points{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:16px;max-width:860px}
+  ul.points{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:16px;max-width:880px}
   ul.points li{position:relative;padding-left:30px;font-size:19.5px;line-height:1.5;color:var(--ink)}
   ul.points li::before{content:"";position:absolute;left:4px;top:11px;width:9px;height:9px;border-radius:2px;background:var(--accent)}
   ul.points li span{color:var(--muted)}
@@ -65,12 +56,6 @@
   .headline em{font-style:normal;color:var(--accent)}
   .fig{flex:1 1 auto;margin-top:22px;display:flex;align-items:center;justify-content:center;min-height:0}
   .fig img{max-width:100%;max-height:100%;object-fit:contain;border:1px solid var(--line);border-radius:8px}
-  .two-col{flex:1 1 auto;margin-top:22px;display:grid;grid-template-columns:1.35fr 1fr;gap:26px;min-height:0}
-  .two-col .fig{margin:0}
-  .inset{display:flex;flex-direction:column;gap:12px;min-height:0}
-  .inset .label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-  .inset .stack{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto}
-  .inset img{width:100%;max-height:46%;object-fit:contain;border:1px solid var(--line);border-radius:6px}
   .fignote{font-size:13.5px;color:var(--faint);margin-top:14px}
   .pair{flex:1 1 auto;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:22px;min-height:0}
   .pair .fig{margin:0;min-height:0}
@@ -95,6 +80,15 @@
   .repo .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
   .thanks{margin-top:26px;font-size:18px;color:var(--muted)}
 
+  /* Details panel — sits BELOW the slide, hidden until toggled */
+  .details-panel{flex:0 0 auto;display:none;background:#0f1922;color:#eef3f7;border-top:1px solid var(--line);padding:18px 34px;font-size:16px;line-height:1.55;max-height:32vh;overflow:auto}
+  .details-panel .lbl{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8fbce6;margin-bottom:7px;font-weight:700}
+  body.details-on .details-panel{display:block}
+
+  .np-btn{appearance:none;border:1px solid var(--line);background:var(--bg);font-family:inherit;font-size:12px;color:var(--muted);padding:4px 12px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .np-btn:hover{color:var(--ink)}
+  .np-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
   /* Footer hint */
   .hint{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:9px 22px;font-size:12px;color:var(--faint);border-top:1px solid var(--line);background:var(--bg)}
   .hint kbd{font-family:var(--mono);font-size:11px;background:var(--stage);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:var(--muted)}
@@ -102,7 +96,7 @@
   @media (max-width:760px){
     .slide{padding:30px 26px}
     h1{font-size:27px}.rq{font-size:19px}.headline{font-size:20px}
-    .two-col{grid-template-columns:1fr}
+    .pair{grid-template-columns:1fr}
     .tab{padding:13px 11px;font-size:12px}
   }
 </style>
@@ -122,20 +116,19 @@
   <main class="stage">
 
     <!-- 1 — Title / Problem -->
-    <section class="slide title-slide active">
+    <section class="slide title-slide active" data-note="Every machine learning model in production costs money to serve, but that cost is almost never measured. For my capstone in the Data Science track, I asked a simple question. What does it actually cost to serve a model, and when is serverless the right choice?">
       <div class="kicker">Information Technology Capstone · Data Science</div>
       <h1>Integrating FinOps Cost Monitoring into an<br>End-to-End MLOps Pipeline on AWS</h1>
-      <div class="rq">What does it actually cost to serve a machine-learning model in production — and when is serverless the right choice?</div>
+      <div class="rq">What does it actually cost to serve a machine learning model in production, and when is serverless the right choice?</div>
       <div class="meta">
         <strong>Jason Bland</strong> &nbsp;·&nbsp; Champlain College &nbsp;·&nbsp; CMIT-590<br>
-        A design-and-measure capstone — operating cost as the measured output of the system.
+        A design-and-measure capstone. Operating cost is the measured output of the system.
       </div>
-      <div class="notes"><b>Script</b>Every machine-learning model that runs in production costs money to serve — but that cost is almost never measured. For my capstone, in the Data Science specialization, I asked a simple question: what does it actually cost to serve a model, and when is serverless the right choice?</div>
     </section>
 
     <!-- 2 — Architecture -->
-    <section class="slide">
-      <div class="kicker">Objectives — what I built</div>
+    <section class="slide" data-note="To answer that, I built a fully reproducible pipeline on AWS. A request comes into API Gateway, runs through a Lambda function that scores the model, and returns a prediction, while the pipeline measures its own cost at every step. The whole stack is defined as code, so anyone can recreate it.">
+      <div class="kicker">Objectives: what I built</div>
       <h2>A reproducible serverless pipeline, defined entirely as code</h2>
       <div class="arch">
         <div>
@@ -166,65 +159,64 @@
           </div>
         </div>
       </div>
-      <div class="notes"><b>Script</b>To answer it, I designed and built a fully reproducible pipeline on AWS. A request comes into API Gateway, runs through a Lambda function that scores the model, and returns a prediction — while the pipeline instruments its own cost at every step. The whole stack is defined as code, so anyone can recreate it.</div>
     </section>
 
     <!-- 3 — Method -->
-    <section class="slide">
+    <section class="slide" data-note="This is a design and measure study, where the pipeline itself is the instrument. I served a deliberately trivial model, held it constant, and ran a controlled load so the cost per thousand requests would be stable and real. The numbers come straight from AWS Cost Explorer, not from a price list.">
       <div class="kicker">Methodology</div>
       <h2>Design-and-measure: the pipeline is the research instrument</h2>
       <ul class="points">
-        <li>A <strong>deliberately trivial</strong> classifier, held constant — <span>the study concerns the pipeline and its cost, not the model</span></li>
-        <li>A <strong>controlled, repeatable load</strong> of requests — <span>so the per-1,000-request unit cost is stable and real</span></li>
-        <li>Cost <strong>measured from AWS Cost Explorer</strong>, filtered to a project tag — <span>not estimated from a price list</span></li>
-        <li>Everything <strong>provisioned with Terraform</strong> and torn down with one command — <span>fully reproducible from version control</span></li>
+        <li>A <strong>deliberately trivial</strong> classifier, held constant: <span>the study concerns the pipeline and its cost, not the model</span></li>
+        <li>A <strong>controlled, repeatable load</strong> of requests, <span>so the per-1,000-request unit cost is stable and real</span></li>
+        <li>Cost <strong>measured from AWS Cost Explorer</strong>, filtered to a project tag, <span>not estimated from a price list</span></li>
+        <li>Everything <strong>provisioned with Terraform</strong> and torn down with one command: <span>fully reproducible from version control</span></li>
       </ul>
-      <div class="notes"><b>Script</b>This is a design-and-measure study: the pipeline is the research instrument. I served a deliberately trivial classifier, held it constant, and generated controlled load so the cost per thousand requests would be stable and real — measured from AWS Cost Explorer, not estimated from a price list.</div>
     </section>
 
     <!-- 4 — Cost finding -->
-    <section class="slide">
-      <div class="kicker">Finding 1 — the cost story</div>
+    <section class="slide" data-note="The result was striking. API Gateway was one hundred percent of the bill, and Lambda compute cost zero dollars. For a lightweight model, you pay for request handling, not for the inference, so optimizing the model would not change the bill at all.">
+      <div class="kicker">Finding 1: the cost story</div>
       <div class="headline">API Gateway was <em>100% of the bill</em>. Lambda compute was <em>$0</em>.</div>
-      <div class="fig"><img src="assets/cost-by-service.png" alt="AWS cost by service — API Gateway 100%, compute $0"></div>
-      <div class="fignote">For a lightweight model on a serverless path, you pay for request handling, not inference — optimizing the model would not change the bill.</div>
-      <div class="notes"><b>Script</b>The result was striking. One hundred percent of the bill was API Gateway. Lambda compute cost zero dollars. For a lightweight model, you pay for request handling, not the inference — so optimizing the model would not change the bill at all.</div>
+      <div class="fig"><img src="assets/cost-by-service.png" alt="AWS cost by service, API Gateway 100%, compute $0"></div>
+      <div class="fignote">For a lightweight model on a serverless path, you pay for request handling, not inference. Optimizing the model would not change the bill.</div>
     </section>
 
     <!-- 5 — Memory -->
-    <section class="slide">
-      <div class="kicker">Finding 2 — the memory experiment</div>
+    <section class="slide" data-note="Two more findings followed. More memory bought lower latency, but it barely moved cost. So memory turns out to be a latency lever, not a cost lever.">
+      <div class="kicker">Finding 2: the memory experiment</div>
       <div class="headline">Memory is a <em>latency lever</em>, not a <em>cost lever</em>.</div>
       <div class="pair">
         <figure class="fig"><img src="assets/memory-latency.png" alt="Latency falls as memory rises"></figure>
         <figure class="fig"><img src="assets/memory-cost.png" alt="Cost barely moves with memory"></figure>
       </div>
-      <div class="fignote">More memory cut p99 latency from ~20 ms to 3.7 ms — but moved total cost by only ~2% across an eightfold range.</div>
-      <div class="notes"><b>Script</b>Two more findings followed. More memory bought lower latency — but barely moved cost. Memory is a latency lever, not a cost lever.</div>
+      <div class="fignote">More memory cut p99 latency from ~20 ms to 3.7 ms, but moved total cost by only ~2% across an eightfold range.</div>
     </section>
 
     <!-- 6 — Decision rule -->
-    <section class="slide">
-      <div class="kicker">Finding 3 — the decision rule</div>
+    <section class="slide" data-note="Comparing my measured cost against always-on servers gave a clear break-even. Serverless is cheapest below about two and a half million requests a month. Below that line pay-per-request wins, and above it a small always-on box is cheaper.">
+      <div class="kicker">Finding 3: the decision rule</div>
       <div class="headline">Serverless is cheapest below <em>~2.5M requests/month</em>.</div>
       <div class="fig"><img src="assets/breakeven.png" alt="Break-even: serverless versus always-on"></div>
-      <div class="fignote">Below the crossover, pay-per-request serverless wins; above it, a small always-on instance is cheaper — a measured rule you apply to your own expected volume.</div>
-      <div class="notes"><b>Script</b>And by comparing my measured cost against always-on servers, I found a clear break-even: serverless is cheapest below about two and a half million requests a month. Below that line, pay-per-request wins; above it, a small always-on box is cheaper.</div>
+      <div class="fignote">Below the crossover, pay-per-request serverless wins; above it, a small always-on instance is cheaper. It is a measured rule you apply to your own expected volume.</div>
     </section>
 
     <!-- 7 — Takeaway -->
-    <section class="slide takeaway">
+    <section class="slide takeaway" data-note="So the contribution is a reproducible method, and a practical rule, for deciding when serverless actually pays off. The whole pipeline is public on GitHub. Thanks for watching.">
       <div class="kicker">Conclusion</div>
-      <div class="big">A reproducible method — and a practical rule — for deciding <em>when serverless pays off</em> for serving a model.</div>
+      <div class="big">A reproducible method, and a practical rule, for deciding <em>when serverless pays off</em> for serving a model.</div>
       <div class="repo"><span class="dot"></span>github.com/jasonbland/serverless-ml-finops</div>
       <div class="thanks">Full infrastructure-as-code pipeline, measured data, and Power BI dashboards are public. Thank you.</div>
-      <div class="notes"><b>Script</b>The contribution is a reproducible method — and a practical rule — for deciding when serverless pays off. The full pipeline is public on GitHub. Thank you.</div>
     </section>
 
   </main>
 
+  <section class="details-panel" id="detailsPanel" aria-live="polite">
+    <span class="lbl">Details</span>
+    <p id="detailsText"></p>
+  </section>
+
   <footer class="hint">
-    <span><button id="notesToggle" class="np-btn" aria-pressed="false">🎤 Script</button> &nbsp; Click a tab, or use <kbd>←</kbd> <kbd>→</kbd> to page · <kbd>N</kbd> toggles the script.</span>
+    <span><button id="detailsToggle" class="np-btn" aria-pressed="false">Details</button> &nbsp; Click a tab, or use <kbd>←</kbd> <kbd>→</kbd> to page · <kbd>D</kbd> toggles details.</span>
     <span id="counter">1 / 7</span>
   </footer>
 
@@ -232,6 +224,7 @@
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
   var tabs   = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var counter = document.getElementById('counter');
+  var detailsText = document.getElementById('detailsText');
   var cur = 0;
   function show(i){
     i = Math.max(0, Math.min(slides.length - 1, i));
@@ -239,23 +232,24 @@
     slides.forEach(function(s,k){ s.classList.toggle('active', k===i); });
     tabs.forEach(function(t,k){ t.classList.toggle('active', k===i); });
     counter.textContent = (i+1) + ' / ' + slides.length;
+    detailsText.textContent = slides[i].getAttribute('data-note') || '';
   }
   tabs.forEach(function(t){ t.addEventListener('click', function(){ show(+t.dataset.i); }); });
 
-  var notesBtn = document.getElementById('notesToggle');
-  function toggleNotes(){
-    var on = document.body.classList.toggle('notes-on');
-    notesBtn.classList.toggle('on', on);
-    notesBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  var detailsBtn = document.getElementById('detailsToggle');
+  function toggleDetails(){
+    var on = document.body.classList.toggle('details-on');
+    detailsBtn.classList.toggle('on', on);
+    detailsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
-  notesBtn.addEventListener('click', toggleNotes);
+  detailsBtn.addEventListener('click', toggleDetails);
 
   document.addEventListener('keydown', function(e){
     if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); show(cur+1); }
     else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); show(cur-1); }
     else if(e.key==='Home'){ show(0); }
     else if(e.key==='End'){ show(slides.length-1); }
-    else if(e.key==='n' || e.key==='N'){ toggleNotes(); }
+    else if(e.key==='d' || e.key==='D'){ toggleDetails(); }
     else if(/^[1-9]$/.test(e.key) && (+e.key-1) < slides.length){ show(+e.key-1); }
   });
 

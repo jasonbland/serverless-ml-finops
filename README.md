@@ -17,7 +17,7 @@ Terraform-defined observability and a self-reporting CI pipeline.
 > model's accuracy.** Everything here is designed to be torn down (`terraform destroy`) after
 > the data is collected.
 
-**▶ Capstone showcase:** an interactive slide deck ([`presentation/`](presentation/)) is served from **S3 + CloudFront, provisioned by Terraform** ([`terraform/site/`](terraform/site/)) — the AWS showcase is itself a reproducible AWS static site. **[▶ View it live](https://d1641dt1yiw4wl.cloudfront.net/).**
+**▶ Capstone showcase:** an interactive slide deck ([`presentation/`](presentation/)) is served from **S3 + CloudFront, provisioned by Terraform** ([`terraform/site/`](terraform/site/)) — the AWS showcase is itself a reproducible AWS static site. **[▶ View it live](https://d25pl88so2sfz2.cloudfront.net/).**
 
 ---
 
@@ -348,7 +348,7 @@ relationship to memory**. Throttling tracks client concurrency against the quota
 
 *Reproducible from code — regenerate with `make figures` (matplotlib) from the committed `dashboards/*.csv`. Polished Power BI versions are built from the same CSVs for the capstone paper.*
 
-**▶ Interactive showcase:** the [capstone deck](https://d1641dt1yiw4wl.cloudfront.net/) (hosted on S3 + CloudFront — see [`terraform/site/`](terraform/site/)) walks through these results slide-by-slide.
+**▶ Interactive showcase:** the [capstone deck](https://d25pl88so2sfz2.cloudfront.net/) (hosted on S3 + CloudFront — see [`terraform/site/`](terraform/site/)) walks through these results slide-by-slide.
 
 **Cost is 100% API Gateway; Lambda compute is \$0.**
 
